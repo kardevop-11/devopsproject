@@ -7,7 +7,7 @@ pipeline {
 
     environment {
         DOCKER_IMAGE  = "kartik46/react-app"
-        DEPLOY_SERVER = "ubuntu@65.2.169.62"
+        DEPLOY_SERVER = "ubuntu@35.154.27.171"
     }
 
     stages {

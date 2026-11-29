@@ -7,7 +7,7 @@ pipeline {
 
     environment {
         DOCKER_IMAGE  = "kartik46/react-app"
-        DEPLOY_SERVER = "ubuntu@YOUR_EC2_IP"
+        DEPLOY_SERVER = "ubuntu@65.2.169.62"
     }
 
     stages {
@@ -19,8 +19,6 @@ pipeline {
 
         stage('Install Dependencies') {
             steps {
-                echo "PATH=${env.PATH}"
-                echo "ComSpec=${env.ComSpec}"
                 bat 'npm install --legacy-peer-deps'
             }
         }
@@ -34,6 +32,17 @@ pipeline {
         stage('Run Tests') {
             steps {
                 bat 'npm test'
+            }
+        }
+
+        stage('Deploy to EC2') {
+            steps {
+                withCredentials([sshUserPrivateKey(credentialsId: 'ec2-ssh-key', keyFileVariable: 'SSH_KEY')]) {
+                    bat '''
+                        icacls "%SSH_KEY%" /inheritance:r /grant:r "%USERNAME%:R"
+                        ssh -o StrictHostKeyChecking=no -i "%SSH_KEY%" %DEPLOY_SERVER% "sudo docker pull %DOCKER_IMAGE%:latest && (sudo docker stop react-app || true) && (sudo docker rm react-app || true) && sudo docker run -d -p 80:80 --name react-app %DOCKER_IMAGE%:latest"
+                    '''
+                }
             }
         }
     }

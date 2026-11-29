@@ -1,7 +1,7 @@
-export const baseUrl = "https://api.themoviedb.org/3";
+export const baseUrl = "/tmdb-api";
 export const API_KEY = "ecb37597e45cfeed0586f3cd57233d0b";
-export const imageUrl = "https://image.tmdb.org/t/p/original";
-export const imageUrl2 = "https://image.tmdb.org/t/p/w500";
+export const imageUrl = "/tmdb-img/original";
+export const imageUrl2 = "/tmdb-img/w500";
 
 export const genresList = [
   {

@@ -1,5 +1,7 @@
 {
-  "rewrites":  [
-    {"source": "/(.*)", "destination": "/"}
+  "rewrites": [
+    { "source": "/tmdb-api/(.*)", "destination": "https://api.themoviedb.org/3/$1" },
+    { "source": "/tmdb-img/(.*)", "destination": "https://image.tmdb.org/t/p/$1" },
+    { "source": "/(.*)", "destination": "/" }
   ]
 }

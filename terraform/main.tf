@@ -111,7 +111,7 @@ data "aws_ami" "ubuntu" {
 # Create the EC2 instance
 resource "aws_instance" "app_server" {
   ami                    = data.aws_ami.ubuntu.id
-  instance_type          = "t2.micro"
+  instance_type          = "t3.micro"
   key_name               = "my-devops-key"   # Make sure this key pair exists in AWS EC2 console
   subnet_id              = aws_subnet.main_subnet.id
   vpc_security_group_ids = [aws_security_group.web_sg.id]

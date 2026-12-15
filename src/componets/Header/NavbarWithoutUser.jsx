@@ -33,9 +33,14 @@ function NavbarWithoutUser() {
           />
         </div>
 
-        <div>
+        <div className="flex items-center gap-3 mr-4 lg:mr-8">
+          <Link to="/admin">
+            <button className="border border-red-600 px-5 rounded-sm py-2 text-white text-base font-bold hover:bg-red-600 transition">
+              Admin
+            </button>
+          </Link>
           <Link to="/signin">
-            <button className="bg-red-600 px-8 rounded-sm py-2 text-white text-base font-bold mr-4 lg:mr-0">
+            <button className="bg-red-600 px-8 rounded-sm py-2 text-white text-base font-bold hover:bg-red-700 transition">
               Login
             </button>
           </Link>

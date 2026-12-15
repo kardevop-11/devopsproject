@@ -91,17 +91,17 @@ function RowPost(props) {
 
   return (
     <div
-      className="ml-2 lg:ml-11 mb-11 lg:mb-4 RowContainer"
-      style={{ marginTop: `${props.first ? "-8rem" : ""}` }}
+      className="mx-2 lg:mx-8 mb-8 lg:mb-4 relative z-10 RowContainer"
+      style={{ marginTop: props.first ? "-3rem" : "" }}
     >
       {PopupMessage}
       {removePopupMessage}
 
       {movies[0] ? (
         <>
-          <h1 className="text-white pb-4 xl:pb-0 font-normal text-base sm:text-2xl md:text-4xl">
+          <h2 className="text-white font-bold text-lg sm:text-2xl md:text-3xl border-l-4 border-red-600 pl-3 mb-2 truncate">
             {props.title}
-          </h1>
+          </h2>
 
           <Swiper
             {...customSettings}

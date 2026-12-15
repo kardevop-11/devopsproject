@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+﻿import React, { useState, useEffect, useContext } from "react";
 import { API_KEY, imageUrl } from "../../Constants/Constance";
 import axios from "../../axios";
 import { PopUpContext } from "../../Context/moviePopUpContext";
@@ -10,230 +10,151 @@ import usePlayMovie from "../../CustomHooks/usePlayMovie";
 function Banner(props) {
   const { showModal, setShowModal } = useContext(PopUpContext);
   const { playMovie } = usePlayMovie();
-
-  const [movie, setMovie] = useState([]);
+  const [movie, setMovie] = useState({});
   const [moviePopupInfo, setMoviePopupInfo] = useState({});
   const [urlId, setUrlId] = useState("");
 
-  function getWindowSize() {
-    const {innerWidth:width } = window;
-    return {
-      width
-    }
-  }
-
-  const [windowSeize, setWindowSeize] = useState(getWindowSize())
-
-
   useEffect(() => {
     axios.get(props.url).then((response) => {
-      setMovie(
-        response.data.results.sort(function (a, b) {
-          return 0.5 - Math.random();
-        })[0]
-      );
-      console.log(movie);
+      const results = response.data?.results || [];
+      if (results.length > 0) {
+        const picked = results[Math.floor(Math.random() * Math.min(results.length, 8))];
+        setMovie(picked);
+      }
     });
-
-    function handleWindowResize() {
-      setWindowSeize(getWindowSize())
-    }
-
-    window.addEventListener('resize', handleWindowResize)
-
-  }, []);
+  }, [props.url]);
 
   const handleMoviePopup = (movieInfo) => {
     setMoviePopupInfo(movieInfo);
     setShowModal(true);
-
     axios
-      .get(`/movie/${movieInfo.id}/videos?api_key=${API_KEY}&language=en-US`)
-      .then((responce) => {
-        console.log(responce.data);
-        if (responce.data.results.length !== 0) {
-          setUrlId(responce.data.results[0]);
+      .get("/movie/" + movieInfo.id + "/videos?api_key=" + API_KEY + "&language=en-US")
+      .then((res) => {
+        if (res.data?.results?.length > 0) {
+          setUrlId(res.data.results[0]);
         } else {
-          console.log("Array Emptey");
+          axios
+            .get("/tv/" + movieInfo.id + "/videos?api_key=" + API_KEY + "&language=en-US")
+            .then((tvRes) => {
+              if (tvRes.data?.results?.length > 0) {
+                setUrlId(tvRes.data.results[0]);
+              }
+            });
         }
       });
   };
 
+  const bgUrl = movie && movie.backdrop_path ? imageUrl + movie.backdrop_path : "";
+  const title = movie.title || movie.name || movie.original_title || "";
+  const releaseDate = movie.release_date || movie.first_air_date || "";
+
   return (
     <>
-      <div
+      <section
         style={{
-          backgroundImage: `linear-gradient(90deg, hsl(0deg 0% 7% / 91%) 0%, hsl(0deg 0% 0% / 0%) 35%, hsl(220deg 26% 44% / 0%) 100%), url(${
-            movie
-              ? imageUrl + movie.backdrop_path
-              : ""
-          })`,
+          backgroundImage: bgUrl
+            ? "linear-gradient(to top, #080808 5%, rgba(8,8,8,0.45) 45%, rgba(8,8,8,0.25) 100%), linear-gradient(to right, rgba(8,8,8,0.92) 0%, rgba(8,8,8,0.55) 48%, rgba(8,8,8,0.1) 100%), url(" +
+              bgUrl +
+              ")"
+            : "linear-gradient(to bottom, #141414, #080808)",
         }}
-        className="h-[50rem] md:h-[55rem] 3xl:h-[63rem] bg-cover bg-center object-contain grid items-center"
+        className="relative w-full min-h-[78vh] sm:min-h-[86vh] bg-cover bg-center flex items-end overflow-hidden"
       >
-        <div className="ml-2  mr-2 sm:mr-0 sm:ml-12 mt-[75%] sm:mt-52">
+        <div className="w-full max-w-7xl mx-auto px-5 sm:px-12 pb-24 sm:pb-32 pt-28 z-10">
           <Fade bottom>
-            {movie.title || movie.name ? (
-              <>
-                <h1 className="text-white text-3xl font-semibold text-center mb-5 py-2 sm:text-left sm:text-5xl sm:border-l-8 pl-4 border-red-700 md:text-6xl lg:w-2/3 xl:w-1/2 sm:font-bold drop-shadow-lg">
-                  {movie.title || movie.name}
-                </h1>
-              </>
-            ) : (
-              <div className="grid justify-center sm:justify-start">
-                <div className="animate-pulse w-72 ml-4 sm:ml-0 sm:w-96 py-5 mb-7 xl:py-7 xl:w-45rem bg-neutral-900 rounded-md"></div>
-              </div>
-            )}
-            
-            
-            <div className="flex">
-              <div className=" hidden sm:flex justify-center sm:justify-start ml-2">
-                {movie.vote_average ? (
-                  <h1 className="flex text-white text-xl drop-shadow-lg 2xl:text-lg">
-                    <div className="-mt-1">
-                      <StarRatings
-                        rating={movie.vote_average / 2}
-                        starRatedColor="red"
-                        numberOfStars={5}
-                        name="rating"
-                        starDimension="1.1rem"
-                        starSpacing="0.2rem"
-                      />
-                    </div>
-                  </h1>
-                ) : null}
-              </div>
-              <div className="ml-2 hidden sm:flex justify-center sm:justify-start">
-                {movie.release_date || movie.first_air_date ? (
-                  <h1 className="flex text-white text-base font-bold drop-shadow-lg">
-                    {movie.release_date || movie.first_air_date}
-                  </h1>
-                ) : null}
-              </div>
-              {movie.id && (
-                <h1 className="hidden sm:flex text-white px-2 bg-[#1e1e1e89] border-2 border-stone-600 rounded ml-2">
-                  HD
-                </h1>
-              )}
-            </div>
+            <div className="max-w-2xl">
+              {title ? (
+                <>
+                  <div className="flex flex-wrap items-center gap-3 mb-4">
+                    <span className="bg-red-600/90 text-white text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full">
+                      Featured
+                    </span>
+                    {movie.vote_average ? (
+                      <div className="flex items-center gap-1.5 bg-black/50 backdrop-blur-md border border-white/15 px-3 py-1 rounded-full">
+                        <StarRatings
+                          rating={movie.vote_average / 2}
+                          starRatedColor="#ef4444"
+                          numberOfStars={5}
+                          name="rating"
+                          starDimension="14px"
+                          starSpacing="2px"
+                        />
+                        <span className="text-xs font-semibold text-neutral-200">
+                          {Number(movie.vote_average).toFixed(1)}
+                        </span>
+                      </div>
+                    ) : null}
+                    {releaseDate && (
+                      <span className="text-xs font-semibold text-neutral-300 bg-black/50 backdrop-blur-md border border-white/15 px-2.5 py-1 rounded-full">
+                        {releaseDate.slice(0, 4)}
+                      </span>
+                    )}
+                    <span className="text-xs font-bold text-neutral-200 border border-neutral-500 px-2 py-0.5 rounded">
+                      HD
+                    </span>
+                  </div>
 
-            <div className="mt-3 mb-4">
-              {movie.overview ? (
-                <>
-                  <h1 className="text-white text-xl drop-shadow-xl  text-center line-clamp-2 sm:line-clamp-3 sm:text-left w-full md:w-4/5 lg:w-8/12/2 lg:text-xl xl:w-5/12 2xl:text-2xl">
-                    {movie.overview}
+                  <h1 className="text-white text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-tight drop-shadow-xl line-clamp-2">
+                    {title}
                   </h1>
-                </>
-              ) : (
-                <>
-                  <div className="grid justify-center md:justify-start">
-                    <div className="animate-pulse w-80 sm:w-40rem md:w-45rem py-1 mb-3 xl:w-70rem xl:py-2 bg-neutral-900 rounded-md"></div>
-                    <div className="animate-pulse w-80 sm:w-40rem md:w-45rem py-1 mb-3 xl:w-70rem xl:py-2 bg-neutral-900 rounded-md"></div>
-                    <div className="animate-pulse w-80 sm:w-40rem md:w-45rem py-1 mb-7 xl:w-70rem xl:py-2 bg-neutral-900 rounded-md"></div>
+
+                  <p className="mt-4 text-neutral-200/90 text-sm sm:text-base md:text-lg leading-relaxed line-clamp-3 drop-shadow">
+                    {movie.overview}
+                  </p>
+
+                  <div className="mt-7 flex flex-wrap items-center gap-4">
+                    <button
+                      onClick={() => playMovie(movie)}
+                      className="flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm sm:text-base px-7 py-3 rounded-lg shadow-lg shadow-red-600/30 transition-all duration-200 hover:scale-[1.02]"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        className="w-5 h-5"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M4.5 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.348c1.295.712 1.295 2.573 0 3.285L7.28 19.991c-1.25.687-2.779-.217-2.779-1.643V5.653z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                      Watch Now
+                    </button>
+
+                    <button
+                      onClick={() => handleMoviePopup(movie)}
+                      className="flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white font-semibold text-sm sm:text-base px-7 py-3 rounded-lg transition-all duration-200"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-5 w-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                        />
+                      </svg>
+                      More Info
+                    </button>
                   </div>
                 </>
-              )}
-            </div>
-
-            <div className="flex justify-center sm:justify-start">
-              {movie.id ? (
-                <>
-                  <button
-                    onClick={() => playMovie(movie)}
-                    className="bg-red-800 hover:bg-red-900 transition duration-500 ease-in-out shadow-2xl flex items-center mb-3 mr-3 text-base sm:text-xl font-semibold text-white py-2 sm:py-2 px-10 sm:px-14 rounded-md"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      strokeWidth={1.5}
-                      stroke="currentColor"
-                      className="w-6 h-6 mr-2 "
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"
-                      />
-                    </svg>
-                    Play
-                  </button>
-                  <button
-                    onClick={() => handleMoviePopup(movie)}
-                    className="bg-[#33333380] flex items-center shadow-2xl mb-3 text-base sm:text-xl font-semibold text-white hover:bg-white hover:text-black transition duration-500 ease-in-out py-2 px-8 rounded-md"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-6 w-6 items-center mr-2"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
-                    More Info
-                  </button>
-                </>
               ) : (
-                <>
-                  <button className="animate-pulse bg-neutral-900 transition duration-500 ease-in-out shadow-2xl flex items-center mb-3 mr-3 text-base sm:text-xl font-semibold text-neutral-500 py-2 sm:py-2 px-10 sm:px-14 rounded-md">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-6 w-5 items-center mr-2"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
-                      />
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
-                    Play
-                  </button>
-                  <button className="animate-pulse bg-neutral-900 flex items-center shadow-2xl mb-3 text-base sm:text-xl font-semibold text-neutral-500 transition duration-500 ease-in-out py-2 px-8 rounded-md">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-6 w-6 items-center mr-2"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
-                    More Info
-                  </button>
-                </>
+                <div className="space-y-4">
+                  <div className="animate-pulse h-12 w-72 sm:w-96 bg-neutral-800 rounded-md" />
+                  <div className="animate-pulse h-4 w-full max-w-lg bg-neutral-800 rounded" />
+                  <div className="animate-pulse h-4 w-2/3 bg-neutral-800 rounded" />
+                </div>
               )}
             </div>
           </Fade>
         </div>
-        <div
-          style={{
-            backgroundImage:
-              "linear-gradient(hsl(0deg 0% 0% / 0%), hsl(0deg 0% 0% / 38%), hsl(0deg 0% 7%))",
-          }}
-          className="h-80 mt-auto "
-        ></div>
-      </div>
-
+      </section>
       {showModal ? <MoviePopUp data1={moviePopupInfo} data2={urlId} /> : null}
     </>
   );

@@ -30,12 +30,12 @@ function Welcome() {
         <div className="grid content-center justify-center h-full justify-items-center">
           <div className="w-10/12 text-center sm:w-11/12 md:w-40rem">
             <Fade duration={2000}>
-              <h1>Welcom To Devops pipeline</h1>
+              
               <h1 className="mb-3 text-3xl font-semibold text-center text-white sm:text-4xl md:text-6xl">
-                Unlimited movies and series ,This line is added to trigger ci cd 
+                Unlimited movies, series, and more. 
               </h1>
               <h1 className="mb-4 text-xl text-center text-stone-400 font-light sm:text-2xl">
-                Watch anywahere.Cancel anytime
+                Watch anywhere. Rate and review anytime.
               </h1>
               <h1 className="mb-2 text-center text-stone-400 font-light sm:text-xl sm:mb-8">
                 Ready to watch? Enter your email to create or restart your

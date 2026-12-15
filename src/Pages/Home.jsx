@@ -1,11 +1,13 @@
-import React from "react";
-import { useEffect, useState, useContext } from "react";
+﻿import React, { useEffect, useState, useContext } from "react";
 import Banner from "../componets/Banner/Banner";
 import Footer from "../componets/Footer/Footer";
 import RowPost from "../componets/RowPost/RowPost";
 import {
   originals,
   trending,
+  popularMovies,
+  TopRated,
+  recentlyAdded,
   comedy,
   horror,
   Adventure,
@@ -24,46 +26,50 @@ function Home() {
   const [watchedMovies, setWatchedMovies] = useState([]);
 
   useEffect(() => {
-    getDoc(doc(db, "WatchedMoviespk", User.uid)).then((result) => {
+    if (!User?.uid) return;
+    getDoc(doc(db, "WatchedMovies", User.uid)).then((result) => {
       if (result.exists()) {
         const mv = result.data();
-        setWatchedMovies(mv.movies);
+        setWatchedMovies(mv.movies || []);
       }
     });
-  }, []);
+  }, [User]);
 
   return (
-    <div>
-      <Banner url={trending}></Banner>
-      <div className="w-[99%] ml-1">
-        <RowPost first title="Trending" url={trending} key={trending}></RowPost>
-        <RowPost title="Animated" url={Animated} key={Animated}></RowPost>
-        {watchedMovies.length != 0 ? (
+    <div className="bg-[#080808] min-h-screen overflow-x-hidden">
+      <Banner url={trending} />
+      <div className="px-2 sm:px-6 pb-8">
+        <RowPost first title="Trending Now" url={trending} key="trending-now" />
+        <RowPost title="Popular Movies" url={popularMovies} key="popular-movies" />
+        <RowPost title="Top Rated" url={TopRated} key="top-rated" />
+        <RowPost title="Recently Added" url={recentlyAdded} key="recently-added" />
+        {watchedMovies.length !== 0 ? (
           <RowPost
             title="Watched Movies"
             movieData={watchedMovies}
-            key={"Watched Movies"}
-          ></RowPost>
+            key="Watched Movies"
+          />
         ) : null}
         <RowPost
-          title="NetFlix Originals"
+          title="MovieFlix Originals"
           islarge
           url={originals}
           key={originals}
-        ></RowPost>
+        />
         <RowPost
           title="Trending Series"
           url={trendingSeries}
           key={trendingSeries}
-        ></RowPost>
-        <RowPost title="Science Fiction" url={SciFi}></RowPost>
-        <RowPost title="Upcoming Movies" url={UpcomingMovies}></RowPost>
-        <RowPost title="Comedy" url={comedy}></RowPost>
-        <RowPost title="Adventure" url={Adventure}></RowPost>
-        <RowPost title="Horror" url={horror}></RowPost>
-        <RowPost title="War" url={War}></RowPost>
+        />
+        <RowPost title="Science Fiction" url={SciFi} key="scifi" />
+        <RowPost title="Upcoming Movies" url={UpcomingMovies} key="upcoming" />
+        <RowPost title="Animated" url={Animated} key="animated" />
+        <RowPost title="Comedy" url={comedy} key="comedy" />
+        <RowPost title="Adventure" url={Adventure} key="adventure" />
+        <RowPost title="Horror" url={horror} key="horror" />
+        <RowPost title="War" url={War} key="war" />
       </div>
-      <Footer></Footer>
+      <Footer />
     </div>
   );
 }

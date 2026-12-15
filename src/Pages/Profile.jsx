@@ -19,7 +19,7 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 
 function Profile() {
-  const { User } = useContext(AuthContext);
+  const { User, setUser } = useContext(AuthContext);
 
   const [profilePic, setProfilePic] = useState("");
   const [newProfielPicURL, setNewProfielPicURL] = useState("");
@@ -141,7 +141,7 @@ function Profile() {
           backgroundImage: `linear-gradient(0deg, hsl(0deg 0% 0% / 73%) 0%, hsl(0deg 0% 0% / 73%) 35%), url(${WelcomePageBanner})`,
         }}
       >
-        {isMyListUpdated ? (
+        {true ? (
           <Toaster
             toastOptions={{
               style: {
@@ -218,11 +218,11 @@ function Profile() {
                   <img
                     onClick={() =>
                       updateProfilePic(
-                        "https://upload.wikimedia.org/wikipedia/commons/0/0b/Netflix-avatar.png"
+                        "https://i.pinimg.com/originals/0d/dc/ca/0ddccae723d85a703b798a5e682c23c1.png"
                       )
                     }
                     className="w-16 h-16 rounded-md cursor-pointer"
-                    src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Netflix-avatar.png"
+                    src="https://i.pinimg.com/originals/0d/dc/ca/0ddccae723d85a703b798a5e682c23c1.png"
                   />
                   <img
                     onClick={() =>

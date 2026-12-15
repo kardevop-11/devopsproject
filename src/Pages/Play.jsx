@@ -14,6 +14,7 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import usePlayMovie from "../CustomHooks/usePlayMovie";
 import useUpdateWatchedMovies from "../CustomHooks/useUpdateWatchedMovies";
+import MovieReviews from "../componets/Reviews/MovieReviews";
 
 function Play() {
   const [urlId, setUrlId] = useState("");
@@ -379,6 +380,7 @@ function Play() {
             </div>
           </section>
 
+          <MovieReviews movieId={id} movieTitle={movieDetails.original_title || movieDetails.title} />
           {/* Similar movies section */}
           {similarMovies.length !== 0 && (
             <section>

@@ -153,11 +153,9 @@ function Play() {
                 <h1 className="text-red-700">
                   Geners :{" "}
                   {movieDetails.genres &&
-                    movieDetails.genres.map((gener) => {
+                    movieDetails.genres.map((gener, i) => {
                       return (
-                        <>
-                          <span className="text-white ml-2">{gener.name}</span>
-                        </>
+                        <span key={i} className="text-white ml-2">{gener.name}</span>
                       );
                     })}
                 </h1>
@@ -289,13 +287,9 @@ function Play() {
                   <h1 className="text-red-700 text-sm leading-7 sm:text-lg sm:leading-9 lg:text-2xl lg:leading-10">
                     Geners :{" "}
                     {movieDetails.genres &&
-                      movieDetails.genres.slice(0, 2).map((gener) => {
+                      movieDetails.genres.slice(0, 2).map((gener, i) => {
                         return (
-                          <>
-                            <span className="text-white ml-2">
-                              {gener.name}
-                            </span>
-                          </>
+                          <span key={i} className="text-white ml-2">{gener.name}</span>
                         );
                       })}
                   </h1>
@@ -387,9 +381,9 @@ function Play() {
                   </h1>
                   <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-4">
                     {similarMovies &&
-                      similarMovies.map((similarMovie) => {
+                      similarMovies.map((similarMovie, idx) => {
                         return (
-                          <div class="max-w-sm shadow mb-4">
+                          <div key={`${similarMovie?.id ?? "sim"}-${idx}`} className="max-w-sm shadow mb-4">
                             <img
                               src={
                                 similarMovie.backdrop_path
@@ -403,8 +397,8 @@ function Play() {
                                 window.location.reload(true);
                               }}
                             />
-                            <div class="p-1">
-                              <h5 class="mt-1 mb-2 text-xl sm:text-2xl font-bold tracking-tight text-white dark:text-white">
+                            <div className="p-1">
+                              <h5 className="mt-1 mb-2 text-xl sm:text-2xl font-bold tracking-tight text-white dark:text-white">
                                 {similarMovie.original_title ||
                                   similarMovie.title}
                               </h5>
@@ -446,7 +440,7 @@ function Play() {
                                   </svg>
                                 </div>
                               </div>
-                              <p class="mb-3 font-normal text-stone-400 line-clamp-3 text-xs sm:text-base">
+                              <p className="mb-3 font-normal text-stone-400 line-clamp-3 text-xs sm:text-base">
                                 {similarMovie.overview}
                               </p>
                             </div>

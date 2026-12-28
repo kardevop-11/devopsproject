@@ -1,6 +1,6 @@
 ﻿import React, { useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Fade } from "react-reveal";
+import { Fade } from "../componets/Fade/Fade";
 import {
   getAuth,
   createUserWithEmailAndPassword,

@@ -2,6 +2,8 @@ import { genresList } from "../Constants/Constance";
 
 const useGenereConverter = () => {
   const convertGenere = (genreIds) => {
+    if (!Array.isArray(genreIds)) return [];
+
     const genresConvertedList = [];
     genreIds
       .slice(0, 3)

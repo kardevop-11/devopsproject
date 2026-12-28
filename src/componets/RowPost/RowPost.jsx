@@ -39,10 +39,12 @@ function RowPost(props) {
     if (props.movieData != null) {
       setMovies(props.movieData);
     } else {
-      axios.get(props.url).then((response) => {
-        console.log(response.data.results);
-        setMovies(response.data.results);
-      });
+      axios
+        .get(props.url)
+        .then((response) => {
+          setMovies(Array.isArray(response.data?.results) ? response.data.results : []);
+        })
+        .catch(() => setMovies([]));
     }
   }, []);
 
@@ -115,7 +117,7 @@ function RowPost(props) {
             className="SwiperStyle"
           >
             {movies.map((obj, index) => {
-              const converted = convertGenere(obj.genre_ids);
+              const converted = convertGenere(obj?.genre_ids);
               return (
                 <SwiperSlide
                   className={props.islarge ? "large" : "bg-cover"}

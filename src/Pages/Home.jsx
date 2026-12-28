@@ -30,7 +30,8 @@ function Home() {
     getDoc(doc(db, "WatchedMovies", User.uid)).then((result) => {
       if (result.exists()) {
         const mv = result.data();
-        setWatchedMovies(mv.movies || []);
+        const unique = Array.from(new Map((mv.movies || []).filter((m) => m && m.id).map((m) => [m.id, m])).values());
+        setWatchedMovies(unique);
       }
     });
   }, [User]);

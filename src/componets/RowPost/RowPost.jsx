@@ -115,7 +115,7 @@ function RowPost(props) {
             {movies.map((obj, index) => {
               const converted = convertGenere(obj?.genre_ids);
               return (
-                <SwiperSlide key={obj?.id || index}
+                <SwiperSlide key={`${obj?.id ?? 'item'}-${index}`}
                   className={props.islarge ? "large" : "bg-cover"}
                   onClick={() => handleMoviePopup(obj)}
                 >

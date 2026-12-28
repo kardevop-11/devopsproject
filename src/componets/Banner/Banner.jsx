@@ -18,10 +18,12 @@ function Banner(props) {
     axios.get(props.url).then((response) => {
       const results = response.data?.results || [];
       if (results.length > 0) {
-        const picked = results[Math.floor(Math.random() * Math.min(results.length, 8))];
+        const withBg = results.filter((m) => m.backdrop_path);
+        const pool = withBg.length > 0 ? withBg : results;
+        const picked = pool[Math.floor(Math.random() * Math.min(pool.length, 8))];
         setMovie(picked);
       }
-    });
+    }).catch(() => {});
   }, [props.url]);
 
   const handleMoviePopup = (movieInfo) => {
@@ -39,9 +41,9 @@ function Banner(props) {
               if (tvRes.data?.results?.length > 0) {
                 setUrlId(tvRes.data.results[0]);
               }
-            });
+            }).catch(() => {});
         }
-      });
+      }).catch(() => {});
   };
 
   const bgUrl = movie && movie.backdrop_path ? imageUrl + movie.backdrop_path : "";

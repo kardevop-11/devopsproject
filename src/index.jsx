@@ -9,13 +9,11 @@ import Context from "./Context/UserContext";
 import Context2 from "./Context/moviePopUpContext";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <Router>
+    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Context>
         <Context2>
           <App />
         </Context2>
       </Context>
     </Router>
-  </React.StrictMode>
 );

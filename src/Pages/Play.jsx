@@ -37,62 +37,58 @@ function Play() {
   const location = useLocation();
 
   useEffect(() => {
-    if (location.state.From === "MyList") {
+    if (location.state?.From === "MyList") {
       setIsFromMyList(true);
     }
-    if (location.state.From === "LikedMovies") {
+    if (location.state?.From === "LikedMovies") {
       setIsFromLikedMovies(true);
     }
-    if (location.state.From === "WatchedMovies") {
+    if (location.state?.From === "WatchedMovies") {
       setIsFromWatchedMovies(true);
     }
 
     axios
       .get(`/movie/${id}/videos?api_key=${API_KEY}&language=en-US`)
-      .then((responce) => {
-        console.log(responce.data, "This is the data");
-        if (responce.data.results.length !== 0) {
-          setUrlId(responce.data.results[0]);
-          setMoreTrailerVideos(responce.data.results);
+      .then((response) => {
+        if (response.data?.results?.length > 0) {
+          setUrlId(response.data.results[0]);
+          setMoreTrailerVideos(response.data.results);
         } else {
-          console.log("Array Emptey");
+          return axios
+            .get(`/tv/${id}/videos?api_key=${API_KEY}&language=en-US`)
+            .then((tvRes) => {
+              if (tvRes.data?.results?.length > 0) {
+                setUrlId(tvRes.data.results[0]);
+                setMoreTrailerVideos(tvRes.data.results);
+              }
+            });
         }
+      })
+      .catch(() => {
+        axios
+          .get(`/tv/${id}/videos?api_key=${API_KEY}&language=en-US`)
+          .then((tvRes) => {
+            if (tvRes.data?.results?.length > 0) {
+              setUrlId(tvRes.data.results[0]);
+              setMoreTrailerVideos(tvRes.data.results);
+            }
+          })
+          .catch(() => {});
       });
 
-    if (urlId === "") {
-      axios
-        .get(`/tv/${id}/videos?api_key=${API_KEY}&language=en-US`)
-        .then((responce) => {
-          if (responce.data.results.length !== 0) {
-            console.log(responce.data.results[0], "This is using find ");
-            setUrlId(responce.data.results[0]);
-            setMoreTrailerVideos(responce.data.results);
-            console.log(moreTrailerVideos);
-          } else {
-            console.log("Array Emptey");
-          }
-        });
-    }
     axios
       .get(`/movie/${id}?api_key=${API_KEY}&language=en-US`)
-      .then((responce) => {
-        console.log(responce.data, "Movie deatils");
-        setMovieDetails(responce.data);
-        console.log(responce.data.genres[0]);
-
+      .then((response) => {
+        setMovieDetails(response.data);
         axios
-          .get(
-            `movie/${id}/recommendations?api_key=${API_KEY}&language=en-US&page=1`
-          )
+          .get(`/movie/${id}/recommendations?api_key=${API_KEY}&language=en-US&page=1`)
           .then((res) => {
-            console.log(
-              res.data.results.slice(0, 8),
-              "ksdjfk ahdsfjksadhfjsdahf"
-            );
-            setSimilarMovies(res.data.results.slice(0, 8));
-          });
-      });
-  }, []);
+            setSimilarMovies((res.data?.results || []).slice(0, 8));
+          })
+          .catch(() => {});
+      })
+      .catch(() => {});
+  }, [id]);
 
   return (
     <div>

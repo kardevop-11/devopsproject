@@ -179,9 +179,9 @@ function MoviePopUp(props) {
                         <h1 className="flex text-neutral-400 text-sm leading-relaxed">
                           Genere :
                           {PopupInfo.genre_ids &&
-                            convertGenere(PopupInfo.genre_ids).map((genere) => {
-                              return (
-                                <span className="text-white ml-2 font-medium">
+                            convertGenere(PopupInfo.genre_ids).map((genere, i) => {
+                                return (
+                                  <span key={i} className="text-white ml-2 font-medium">
                                   {genere}
                                 </span>
                               );

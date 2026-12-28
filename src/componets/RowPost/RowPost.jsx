@@ -80,14 +80,12 @@ function RowPost(props) {
       setShowModal(true);
       axios
         .get(`/movie/${movieInfo.id}/videos?api_key=${API_KEY}&language=en-US`)
-        .then((responce) => {
-          console.log(responce.data);
-          if (responce.data.results.length !== 0) {
-            setUrlId(responce.data.results[0]);
-          } else {
-            console.log("Array Emptey");
+        .then((res) => {
+          if (res.data?.results?.length > 0) {
+            setUrlId(res.data.results[0]);
           }
-        });
+        })
+        .catch(() => {});
     }
   };
 
@@ -112,14 +110,12 @@ function RowPost(props) {
             slidesPerView={6.1}
             navigation
             pagination={{ clickable: true }}
-            onSlideChange={() => console.log("slide change")}
-            onSwiper={(swiper) => console.log(swiper)}
             className="SwiperStyle"
           >
             {movies.map((obj, index) => {
               const converted = convertGenere(obj?.genre_ids);
               return (
-                <SwiperSlide
+                <SwiperSlide key={obj?.id || index}
                   className={props.islarge ? "large" : "bg-cover"}
                   onClick={() => handleMoviePopup(obj)}
                 >
@@ -284,9 +280,9 @@ function RowPost(props) {
                       </div>
 
                       {converted &&
-                        converted.map((genre) => {
+                        converted.map((genre, i) => {
                           return (
-                            <span className="hidden text-white ml-4 font-thin text-xs lg:inline">
+                            <span key={i} className="hidden text-white ml-4 font-thin text-xs lg:inline">
                               {genre}
                             </span>
                           );
@@ -463,10 +459,9 @@ function RowPost(props) {
 
                           <h1 className="flex text-neutral-400 text-sm leading-relaxed">
                             Genere :
-                            {convertGenere(moviePopupInfo.genre_ids).slice(0,2).map(
-                              (genere) => {
+                            {convertGenere(moviePopupInfo.genre_ids).slice(0, 2).map((genere, i) => {
                                 return (
-                                  <span className="text-white ml-2 font-medium">
+                                  <span key={i} className="text-white ml-2 font-medium">
                                     {genere}
                                   </span>
                                 );
